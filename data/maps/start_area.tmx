@@ -194,7 +194,7 @@
   <object id="63" name="rock0" type="tile" gid="66" x="960" y="1472" width="64" height="64"/>
   <object id="64" name="rock0" type="tile" gid="66" x="1088" y="1472" width="64" height="64"/>
   <object id="65" name="rock0" type="tile" gid="66" x="1152" y="1472" width="64" height="64"/>
-  <object id="76" name="bamboo" type="enemy" gid="72" x="1080" y="423" width="64" height="64"/>
+  <object id="76" name="crab" type="enemy" gid="72" x="1080" y="423" width="64" height="64"/>
   <object id="78" name="spirit" type="enemy" gid="73" x="817" y="541" width="64" height="64"/>
   <object id="79" name="raccoon" type="enemy" gid="74" x="177" y="566" width="240" height="240"/>
   <object id="80" name="squid" type="enemy" gid="75" x="1387" y="581" width="64" height="64"/>

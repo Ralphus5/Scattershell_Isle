@@ -13,7 +13,7 @@ class Debug:
         self.show_debug_window = ffi.new('bool *', False)
         self.target_fps = ffi.new('float *', TARGET_FPS)
         self.selected_enemy_id = ffi.new('int *', 0)
-        self.enemy_types = ["raccoon", "spirit", "squid", "bamboo"]
+        self.enemy_types = ["raccoon", "spirit", "squid", "crab"]
         
         self.window_bounds = Rectangle(10, 10, 280, 380)
         self.is_dragging = False

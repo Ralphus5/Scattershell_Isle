@@ -19,10 +19,16 @@ class Enemy(Entity):
         self.direction = Vector2(0,0)
 
     def draw(self) -> None:
-        if self.hurt_timer.active:
-            draw_texture_ex(self.texture, self.pos, 0, 1, Color(235, 130, 130, 255))
-        else:
-            draw_texture_ex(self.texture, self.pos, 0, 1, WHITE)
+        tint = Color(235, 130, 130, 255) if self.hurt_timer.active else WHITE
+        w = float(abs(self.texture.width))
+        h = float(abs(self.texture.height))
+
+        src_w = -w if self.flip_x else w
+        src_h = -h if self.flip_y else h
+
+        source = Rectangle(0.0, 0.0, src_w, src_h)
+        dest = Rectangle(self.pos.x, self.pos.y, w, h)
+        draw_texture_pro(self.texture, source, dest, Vector2(0.0, 0.0), float(self.rotation), tint)
 
     def update(self, dt: float) -> None:
         distance, direction = self.get_player_distance_direction()
@@ -50,7 +56,8 @@ class Enemy(Entity):
 
         if distance <= self.attack_radius and not self.attack_cooldown_timer.active:
             self.state = 'attack'
-            self.game.level.animation_player.create_attack_animation(self.obj_name, self.center)
+            self.game.level.animation_player.create_attack_animation(self.obj_name, self.center, self.flip_x, self.flip_y)
+            self.game.play_sfx(f'{self.obj_name}_attack')
             self.animation_index = 0
         elif distance <= self.notice_radius:
             self.state = 'move'
@@ -67,3 +74,6 @@ class Enemy(Entity):
         self.animation_frames = self.game.entity_images[self.obj_name][self.state]
         self.animation_index += ENEMY_ANIMATION_SPEED * self.speed * dt
         super().update_appearance(dt)
+        # crab flip
+        if self.obj_name == 'crab' and self.state == 'move':
+            self.flip_y = self.get_player_distance_direction()[1].y < 0

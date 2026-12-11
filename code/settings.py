@@ -7,7 +7,7 @@ TILE_SIZE: int = 64
 SCREEN_WIDTH: int = 1280
 SCREEN_HEIGHT: int = 720
 SCREEN_CENTER: tuple[int, int] = (SCREEN_WIDTH//2, SCREEN_HEIGHT//2)
-CAMERA_ZOOM: float = 1.0
+CAMERA_ZOOM: float = 1.0001 # ameliorates pixel offset
 START_IN_FULLSCREEN: bool = False
 HIDE_CURSOR_IN_FULLSCREEN: bool = False
 INPUT_COOLDOWN_AFTER_SWITCHING_GAME_MODE: float = 0.1
@@ -16,7 +16,7 @@ MIN_BOOT_DURATION: float = 3.0
 # --- GAMEPLAY ---
 ENTITY_DATA: dict[str, dict[str, int|float]] = {
     'player': {'max_health': 12, 'speed': 200, 'damage': 15, 'attack_cooldown': 0.25, 'knockback': 3, 'knockback_speed': 200, 'hitbox_offset_v': 15, 'hitbox_offset_h': 3},
-    'bamboo': {'max_health': 50, 'speed': 110, 'damage': 4, 'attack_cooldown': 0.3, 'knockback': 5, 'knockback_speed': 150, 'hitbox_offset_v': 0, 'hitbox_offset_h': 0, 'attack_speed': 200, 'notice_radius': 280, 'attack_radius': 100},
+    'crab': {'max_health': 50, 'speed': 110, 'damage': 4, 'attack_cooldown': 0.3, 'knockback': 5, 'knockback_speed': 150, 'hitbox_offset_v': 0, 'hitbox_offset_h': 0, 'attack_speed': 200, 'notice_radius': 280, 'attack_radius': 100},
     'spirit': {'max_health': 50, 'speed': 125, 'damage': 1, 'attack_cooldown': 0.0, 'knockback': 6, 'knockback_speed': 180, 'hitbox_offset_v': 7, 'hitbox_offset_h': 8, 'attack_speed': 200, 'notice_radius': 280, 'attack_radius': 100},
     'squid': {'max_health': 50, 'speed': 110, 'damage': 2, 'attack_cooldown': 0.3, 'knockback': 4, 'knockback_speed': 150, 'hitbox_offset_v': 0, 'hitbox_offset_h': 0, 'attack_speed': 200, 'notice_radius': 280, 'attack_radius': 100},
     'raccoon': {'max_health': 100, 'speed': 110, 'damage': 2, 'attack_cooldown': 0.4, 'knockback': 1, 'knockback_speed': 130, 'hitbox_offset_v': 70, 'hitbox_offset_h': 60, 'attack_speed': 200, 'notice_radius': 450, 'attack_radius': 160},
@@ -31,6 +31,8 @@ KNOCKBACK_TIMES: dict[str, float] = {
     'Player': 0.05,
     'Enemy': 0.15
 }
+
+HEALING_HEART_DESPAWN_TIME: float = 10.0
 
 SHELL_FROM_ENEMY_PROBABILITY: Annotated[float, (0-1)] = 0.2
 HEART_FROM_GRASS_PROBABILITY: Annotated[float, (0-1)] = 0.4
@@ -89,6 +91,7 @@ DEATH_ANIMATION_SPEED: float = 15.0
 ATTACK_ANIMATION_SPEED: float = 14.0
 
 HURT_FLICKER_FREQUENCY: float = 70.0
+HEALING_HEARD_DESPAWN_FLICKER_FREQUENCY: float = 70.0
 
 GRASS_PARTICLE_OFFSET: float = 50.0
 
@@ -151,6 +154,7 @@ SFX_VOLUMES: dict[str, Annotated[float, (0.0-100.0)]] = {
     'shell_collect': 4.0,
     'dialogue_advance': 1.0,
     'item_collect_jingle': 1.0, # jingle (stops music)
+    'crab_attack': 1.0,
 }
 
 # pitch variations

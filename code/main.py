@@ -30,7 +30,7 @@ class Game:
             self.get_general_input()
             self.change_game_mode()
 
-            # music and sfx
+            # music and sfxd
             if self.current_track:
                 update_music_stream(self.current_track)
 
@@ -490,7 +490,7 @@ class Game:
             yield
 
         self.entity_images: dict[str, dict[str, list[Texture]]] = {}
-        for entity in ['player', 'bamboo', 'spirit', 'squid', 'raccoon']:
+        for entity in ['player', 'crab', 'spirit', 'squid', 'raccoon']:
             if entity == 'player':
                 self.entity_images['player'] = {
                     f'{direction}{suffix}': import_image_folder(join(self.GRAPHICS_DIR, 'entities', 'player', f'{direction}{suffix}'))
@@ -507,12 +507,12 @@ class Game:
         yield
 
         self.attack_animations_images: dict[str, list[Texture]] = {}
-        for entity in ['raccoon', 'spirit', 'bamboo', 'squid']:
+        for entity in ['raccoon', 'spirit', 'crab', 'squid']:
             self.attack_animations_images[entity] = import_image_folder(join(self.GRAPHICS_DIR, 'attack_effects', f'{entity}_attack'))
             yield
 
         self.death_animations_images: dict[str, list[Texture]] = {}
-        for entity in ['player', 'raccoon', 'spirit', 'bamboo', 'squid']:
+        for entity in ['player', 'raccoon', 'spirit', 'crab', 'squid']:
             self.death_animations_images[entity] = import_image_folder(join(self.GRAPHICS_DIR, 'death_animations', f'{entity}_death'))
             yield
 

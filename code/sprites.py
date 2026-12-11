@@ -7,7 +7,11 @@ class Sprite:
         self.obj_name = obj_name
         self.pos = pos
         self.texture = texture
+        self.rotation: int = 0
+        self.flip_x: bool = False
+        self.flip_y: bool = False
         self.hitbox = Rectangle(self.pos.x, self.pos.y, self.texture.width, self.texture.height)
+        self.timers: list[Timer] = []
 
     @property
     def y_sort_pos(self) -> float:
@@ -18,10 +22,11 @@ class Sprite:
         return Vector2(self.pos.x + self.texture.width/2, self.pos.y + self.texture.height/2)
 
     def update(self, dt: float) -> None:
-        pass
+        for timer in self.timers:
+            timer.update(dt)
 
     def draw(self):
-        draw_texture_ex(self.texture, self.pos, 0, 1, WHITE)
+        draw_texture_ex(self.texture, self.pos, self.rotation, 1, WHITE)
 
     def set_position(self, pos: Vector2|tuple[float, float]) -> None:
         self.pos = Vector2(pos[0], pos[1]) if isinstance(pos, tuple) else pos
@@ -49,7 +54,6 @@ class Entity(Sprite):
         self.direction = Vector2()
 
         # timers
-        self.timers: list[Timer] = []
         self.hurt_timer = Timer(self.game, self.hurt_time, True, False, False)
         self.knockback_timer = Timer(self.game, self.knockback_time, True, False, False, callback=lambda: setattr(self, 'speed', ENTITY_DATA[self.obj_name]['speed']))
         self.attack_cooldown_timer = Timer(self.game, self.attack_cooldown, True, False, False)
@@ -66,20 +70,19 @@ class Entity(Sprite):
         self.attack()
         self.move(dt)
         self.update_appearance(dt)
-        for timer in self.timers:
-            timer.update(dt)
+        super().update(dt)
             
     def draw(self) -> None:
         if self.hurt_timer.active:
-            draw_texture_ex(self.texture, self.pos, 0, 1, Color(255, 255, 255, max(20, int(sin(self.game.play_time * HURT_FLICKER_FREQUENCY) % 255))))
+            draw_texture_ex(self.texture, self.pos, self.rotation, 1, Color(255, 255, 255, max(20, int(sin(self.game.play_time * HURT_FLICKER_FREQUENCY) % 255))))
         else:
-            draw_texture_ex(self.texture, self.pos, 0, 1, WHITE)
+            draw_texture_ex(self.texture, self.pos, self.rotation, 1, WHITE)
 
     def check_death(self) -> None:
         if self.health <= 0:
             self.health = 0
             self.game.level.sprites.remove(self)
-            self.game.level.animation_player.create_death_animation(self.obj_name, self.center)
+            self.game.level.animation_player.create_death_animation(self.obj_name, self.center, self.flip_x, self.flip_y)
             if self.obj_name == 'player':
                 self.game.pause_music()
                 self.game.play_sfx('game_over')
@@ -188,12 +191,25 @@ class CollectibleItem(Sprite):
 class HealingHeart(CollectibleItem):
     def __init__(self, game: Game, obj_name: str, pos: Vector2, texture: Texture) -> None:
         super().__init__(game, obj_name, pos, texture)
+        self.despawn_timer = Timer(game, HEALING_HEART_DESPAWN_TIME, True, True)
+        self.timers.append(self.despawn_timer)
+        self.alpha: int = 255
 
     def apply_item_effect(self) -> None:
         self.game.play_sfx('heart_collect')
         self.game.level.player.health += 4
         if self.game.level.player.health >= self.game.level.player.max_health:
             self.game.level.player.health = self.game.level.player.max_health
+
+    def update(self, dt: float) -> None:
+        if not self.despawn_timer.active:
+            self.game.level.sprites.remove(self)
+        if self.despawn_timer.elapsed_time / self.despawn_timer.duration >= 0.8:
+            self.alpha =  max(10, int(sin(self.game.play_time * HEALING_HEARD_DESPAWN_FLICKER_FREQUENCY) % 255))
+        return super().update(dt)
+
+    def draw(self):
+        draw_texture_ex(self.texture, self.pos, 0, 1, Color(255, 255, 255, self.alpha))
 
 class Shell(CollectibleItem):
     def __init__(self, game: Game, obj_name: str, pos: Vector2, texture: Texture) -> None:
@@ -236,6 +252,7 @@ class CollectedItemDisplay(Sprite):
             self.game.level.player.texture = self.game.entity_images['player']['down_idle'][0]
             self.game.level.player.animation_state = 'down_idle'
             self.game.level.player.facing_direction = 'down'
+        super().update(dt)
 
     @property
     def y_sort_pos(self) -> float:
@@ -263,16 +280,16 @@ class AnimationPlayer:
         particle = AnimatedEffect(self.game, GRASS_PARTICLES_ANIMATION_SPEED, self.game.level.particle_and_effect_sprites, 'leaf', pos, cast(list[Texture], animation_frames), flip_x)
         particle.set_position(Vector2(particle.pos.x, particle.pos.y - GRASS_PARTICLE_OFFSET))
 
-    def create_attack_animation(self, animation_type: str, pos: Vector2|tuple[float, float]) -> None:
+    def create_attack_animation(self, animation_type: str, pos: Vector2|tuple[float, float], flip_x: bool = False, flip_y: bool = False) -> None:
         animation_frames = self.game.attack_animations_images[animation_type]
-        AnimatedEffect(self.game, ATTACK_ANIMATION_SPEED, self.game.level.particle_and_effect_sprites, animation_type, pos, cast(list[Texture], animation_frames))
+        AnimatedEffect(self.game, ATTACK_ANIMATION_SPEED, self.game.level.particle_and_effect_sprites, animation_type, pos, cast(list[Texture], animation_frames), flip_x, flip_y)
 
-    def create_death_animation(self, animation_type: str, pos: Vector2|tuple[float, float]) -> None:
+    def create_death_animation(self, animation_type: str, pos: Vector2|tuple[float, float], flip_x: bool = False, flip_y: bool = False) -> None:
         animation_frames = self.game.death_animations_images[animation_type]
-        AnimatedEffect(self.game, DEATH_ANIMATION_SPEED, self.game.level.sprites, animation_type, pos, animation_frames, is_death_anim=True)
+        AnimatedEffect(self.game, DEATH_ANIMATION_SPEED, self.game.level.sprites, animation_type, pos, animation_frames, flip_x=flip_x, flip_y=flip_y, is_death_anim=True)
 
 class AnimatedEffect(Sprite):
-    def __init__(self, game: Game, animation_speed: float, group: list[AnimatedEffect|Sprite]|list[AnimatedEffect], obj_name: str, pos: Vector2|tuple[float, float], textures: list[Texture], flip_x: bool = False, is_death_anim: bool = False) -> None:
+    def __init__(self, game: Game, animation_speed: float, group: list[AnimatedEffect|Sprite]|list[AnimatedEffect], obj_name: str, pos: Vector2|tuple[float, float], textures: list[Texture], flip_x: bool = False, flip_y: bool = False, is_death_anim: bool = False) -> None:
         super().__init__(game, obj_name, Vector2(pos[0], pos[1]) if isinstance(pos, tuple) else pos, textures[0])
         self.animation_speed = animation_speed
         self.group = group
@@ -281,11 +298,12 @@ class AnimatedEffect(Sprite):
         self.animation_frames = textures
         self.animation_index: float = 0.0
         self.flip_x = flip_x
+        self.flip_y = flip_y
         self.is_death_anim = is_death_anim
 
     def draw(self) -> None:
         w, h = self.texture.width, self.texture.height
-        source = Rectangle(0, 0, -w if self.flip_x else w, h)
+        source = Rectangle(0, 0, -w if self.flip_x else w, -h if self.flip_y else h)
         dest = Rectangle(self.pos.x, self.pos.y, w, h)
         draw_texture_pro(self.texture, source, dest, Vector2(0, 0), 0, WHITE)
 
@@ -293,8 +311,9 @@ class AnimatedEffect(Sprite):
         self.animation_index += self.animation_speed * dt
         if self.animation_index >= len(self.animation_frames):
             self.group.remove(self)
-            if self.obj_name in ['raccoon', 'spirit', 'bamboo', 'squid'] and self.is_death_anim:
+            if self.obj_name in ['raccoon', 'spirit', 'crab', 'squid'] and self.is_death_anim:
                 if uniform(0, 1) <= SHELL_FROM_ENEMY_PROBABILITY:
                     self.game.level.sprites.append(Shell(self.game, 'shell', self.center, self.game.collectibles_images['shell']))
         else:
             self.texture = self.animation_frames[int(self.animation_index)]
+        super().update(dt)

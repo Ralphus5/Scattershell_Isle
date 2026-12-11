@@ -14,13 +14,13 @@
   <image source="../../graphics/entities/player/down/down_0.png" width="64" height="64"/>
  </tile>
  <tile id="5" type="tile">
-  <image source="../../graphics/tiles/grass/grass0.png" width="64" height="51"/>
+  <image source="../../graphics/tiles/grass/grass0.png" width="64" height="56"/>
  </tile>
  <tile id="6" type="tile">
   <image source="../../graphics/tiles/grass/grass1.png" width="64" height="56"/>
  </tile>
  <tile id="7" type="enemy">
-  <image source="../../graphics/entities/monsters/bamboo/idle/0.png" width="64" height="64"/>
+  <image source="../../graphics/entities/monsters/crab/idle/0.png" width="64" height="64"/>
  </tile>
  <tile id="8" type="enemy">
   <image source="../../graphics/entities/monsters/spirit/idle/0.png" width="64" height="64"/>
